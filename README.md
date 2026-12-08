@@ -6,7 +6,7 @@ The public site for **gtmforfounders.com**. Plain HTML and CSS, no build step. T
 index.html          the home page
 about.html          the About page (bio tile, your GTM team)
 styles.css          all styles
-assets/site.js      Diagnostic booking link + request form (BOOKING_URL, FORMSPREE_ID at the top)
+assets/site.js      Diagnostic booking link + request form (BOOKING_URL empty for now; FORMSPREE_ID = mvkrgdez)
 assets/favicon.svg  gear mark, also used as the header logo
 f/…flaws….html      the blog post, at its original URL
 services-1.html, ola/services/*.html, f/launch-…html

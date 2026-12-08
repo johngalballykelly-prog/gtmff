@@ -6,7 +6,7 @@
 //   request to the address set in its dashboard, so no address appears in this file.
 //   While empty, the form opens the visitor's email app with the request filled in.
 const BOOKING_URL = "";
-const FORMSPREE_ID = "";
+const FORMSPREE_ID = "mvkrgdez";
 
 if (BOOKING_URL) {
   document.querySelectorAll("[data-book]").forEach((a) => {
@@ -42,6 +42,7 @@ if (form) {
 
     const data = new FormData(form);
     if (data.get("_gotcha")) return; // bot
+    data.set("_subject", `GTM Diagnostic request: ${data.get("company")}`);
 
     if (!FORMSPREE_ID) {
       const lines = [
@@ -64,13 +65,19 @@ if (form) {
         body: data,
         headers: { Accept: "application/json" },
       });
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        const msg = (body.errors || []).map((e) => e.message).join(" ");
+        throw new Error(msg || String(res.status));
+      }
       form.reset();
       status.className = "form-status ok";
       status.textContent = "Thanks. We'll reply soon to set a time.";
-    } catch {
+    } catch (err) {
       status.className = "form-status err";
-      status.textContent = "That didn't send. Please email info@gtmforfounders.com instead.";
+      status.textContent = /^\d+$/.test(err.message) || !err.message
+        ? "That didn't send. Please email info@gtmforfounders.com instead."
+        : `That didn't send: ${err.message}`;
     } finally {
       button.disabled = false;
     }
