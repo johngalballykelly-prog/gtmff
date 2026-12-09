@@ -200,6 +200,31 @@ def mark_only(brass, green, bg=None, windows=5):
     return svg_doc(64, 64, body)
 
 
+def og_image():
+    """1200x630 share card for LinkedIn, Slack, iMessage and search results."""
+    W, H, M = 1200.0, 630.0, 80.0
+    lock = horizontal(WHITE, BRASS_HI, BRASS, GEAR_GREEN_DARK_BG)
+    import re
+    vb = [float(v) for v in re.search(r'viewBox="([^"]+)"', lock).group(1).split()]
+    inner = re.search(r"<svg[^>]*>(.*)</svg>", lock, re.S).group(1)
+    lh = 96.0
+    lw = lh * vb[2] / vb[3]
+    size = 66.0
+    l1, w1 = run(HEAVY, "Startup sales consulting", M, 0, size=size, track=-0.03)
+    l2, w2 = run(HEAVY, "for founders.", M, 0, size=size, track=-0.03)
+    sub, _ = run(SEMI, "Turn founder-led sales into a repeatable revenue system.", M, 0, size=27)
+    url, _ = run(SEMI, "gtmforfounders.com", M, 0, size=24, track=0.02)
+    body = (f'<rect width="{W}" height="{H}" fill="{INK}"/>'
+            f'<rect x="0" y="{H - 10}" width="{W}" height="10" fill="{BRASS}"/>'
+            f'<svg x="{M}" y="{M - 6}" width="{lw:.1f}" height="{lh}" viewBox="{" ".join(map(str, vb))}">{inner}</svg>'
+            f'<g transform="translate(0 {M + lh + 128})"><path d="{l1}" fill="{WHITE}"/></g>'
+            f'<g transform="translate(0 {M + lh + 128 + size * 1.12:.1f})"><path d="{l2}" fill="{WHITE}"/></g>'
+            f'<g transform="translate(0 {H - M - 52})"><path d="{sub}" fill="#C6D8CC"/></g>'
+            f'<g transform="translate(0 {H - M})"><path d="{url}" fill="{BRASS_HI}"/></g>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W:.0f} {H:.0f}" width="{W:.0f}" height="{H:.0f}">{body}</svg>')
+    png(svg, SITE / "assets" / "og-image.png", width=1200)
+
+
 def png(svg, path, height=None, width=None):
     kw = {"height": height} if height else {"width": width}
     path.write_bytes(bytes(resvg_py.svg_to_bytes(svg_string=svg, **kw)))
@@ -228,6 +253,7 @@ def main():
     (SITE / "assets" / "favicon.svg").write_text(mark_only(BRASS, GEAR_GREEN_DARK_BG, INK, windows=0))
     png(mark_only(BRASS, GEAR_GREEN_DARK_BG, INK, windows=0), SITE / "assets" / "apple-touch-icon.png", width=180)
     webfont()
+    og_image()
     print("\n".join(sorted(p.name for p in OUT.iterdir())))
 
 

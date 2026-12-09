@@ -68,11 +68,13 @@ ul { margin: 0; }
 .hero-grid.about-hero { grid-template-columns: 0.85fr 1.15fr; }
 @media (max-width: 960px) { .hero-grid.about-hero { grid-template-columns: 1fr; } }
 .about-hero h1 { font-size: clamp(34px, 4vw, 50px); }
-.hero-solo h1 { max-width: 20ch; }
+.hero-solo h1:not(.eyebrow), .hero-solo .hero-title { max-width: 20ch; }
 .hero-grid { display: grid; grid-template-columns: 1.3fr 0.85fr; gap: 56px; align-items: center; }
 .eyebrow { text-transform: uppercase; letter-spacing: 0.1em; font-size: 13px; font-weight: 700; color: var(--brass-ink); margin-bottom: 14px; }
 .hero .eyebrow, .dark .eyebrow { color: var(--brass-hi); }
 .hero h1 { font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.015em; max-width: 19ch; }
+.hero .hero-title { margin: 0; font-family: var(--display); font-weight: 800; line-height: 1.14; font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.03em; max-width: 19ch; color: #fff; }
+.hero h1.eyebrow { font-size: 13px; letter-spacing: 0.1em; line-height: 1.6; max-width: none; }
 .lede { margin-top: 22px; font-size: 20px; color: #d3e2d8; max-width: 34em; }
 .lede-link { color: var(--brass-hi); font-weight: 650; text-decoration: none; white-space: nowrap; }
 .lede-link:hover { text-decoration: underline; }
