@@ -7,7 +7,7 @@ index.html          the home page
 about.html          the About page (bio tile, your GTM team)
 gtm-engineering.html  GTM Engineering services, with Pickaxe as the example build
 styles.css          all styles
-assets/site.js      Diagnostic booking link + request form (BOOKING_URL = Cal.com GTM Diagnostic; FORMSPREE_ID = mvkrgdez)
+assets/site.js      booking link, request form and GA4 events (BOOKING_URL = Cal.com; FORMSPREE_ID = mvkrgdez)
 assets/favicon.svg  gear mark, also used as the header logo
 f/…flaws….html      the blog post, at its original URL
 services-1.html, ola/services/*.html, f/launch-…html
@@ -41,3 +41,16 @@ Same steps as the PRPD Sales marketing site (GitHub Pages plus GoDaddy DNS). Not
 | `gtmff-mark*`, `gtmff-app-icon.png` | The gears alone; the icon for profile pictures and avatars |
 
 The logo type is Inter Tight (SIL Open Font License), outlined so no font is needed to display it. The site headings use the same typeface from assets/fonts/inter-tight.woff2.
+
+## Analytics
+
+Google Analytics 4 (`G-GKSSCLQS0J`) is in the `<head>` of every page and only reports from
+gtmforfounders.com, so local previews send nothing. `assets/site.js` sends two events, with no
+personal details:
+
+| Event | When |
+|---|---|
+| `generate_lead` | A Diagnostic request is sent through the form (with funding stage and playbook answer) |
+| `book_click` | A Book button opens the Cal.com booking page |
+
+Mark both as key events in GA4 (Admin → Events), then import them into Google Ads as conversions.

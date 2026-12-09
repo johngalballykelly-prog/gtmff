@@ -1,5 +1,8 @@
-// GTM for Founders: Diagnostic booking and request form. No tracking, no cookies.
+// GTM for Founders: Diagnostic booking, request form and analytics events.
 //
+// Analytics: the Google Analytics 4 tag (G-GKSSCLQS0J) is in each page's <head>. This file sends
+//   two events: generate_lead when a Diagnostic request is sent, and book_click when a Book
+//   button opens the booking page. Neither event includes personal details.
 // BOOKING_URL: a scheduling page (Calendly, Cal.com, Google Calendar booking page...).
 //   While empty, every "Book" button scrolls to the request form instead.
 // FORMSPREE_ID: the ID after /f/ in a Formspree form endpoint. Formspree emails each
@@ -8,6 +11,10 @@
 const BOOKING_URL = "https://cal.com/d/hk28E1LWaA6p5CT1fdNvPn/gtmdiag";
 const FORMSPREE_ID = "mvkrgdez";
 
+function track(name, params) {
+  if (typeof window.gtag === "function") window.gtag("event", name, params || {});
+}
+
 if (BOOKING_URL) {
   document.querySelectorAll("[data-book]").forEach((a) => {
     a.href = BOOKING_URL;
@@ -15,6 +22,16 @@ if (BOOKING_URL) {
     a.rel = "noopener";
   });
 }
+
+document.addEventListener("click", (e) => {
+  const a = e.target.closest("[data-book]");
+  if (!a) return;
+  track("book_click", {
+    link_text: a.textContent.trim().replace(/\s+/g, " "),
+    link_url: a.href,
+    transport_type: "beacon",
+  });
+});
 
 const form = document.getElementById("diag-form");
 const status = document.getElementById("form-status");
@@ -70,6 +87,11 @@ if (form) {
         const msg = (body.errors || []).map((e) => e.message).join(" ");
         throw new Error(msg || String(res.status));
       }
+      track("generate_lead", {
+        form_name: "gtm_diagnostic",
+        funding_stage: data.get("stage") || "not_given",
+        has_playbook: data.get("playbook") || "not_given",
+      });
       form.reset();
       status.className = "form-status ok";
       status.textContent = "Thanks. We'll reply soon to set a time.";
