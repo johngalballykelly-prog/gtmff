@@ -73,6 +73,8 @@ ul { margin: 0; }
 .hero .eyebrow, .dark .eyebrow { color: var(--brass-hi); }
 .hero h1 { font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.015em; max-width: 19ch; }
 .lede { margin-top: 22px; font-size: 20px; color: #d3e2d8; max-width: 34em; }
+.lede-link { color: var(--brass-hi); font-weight: 650; text-decoration: none; white-space: nowrap; }
+.lede-link:hover { text-decoration: underline; }
 .cta-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 32px; align-items: center; }
 
 .proof-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius); padding: 26px 26px 22px; }
