@@ -1,8 +1,10 @@
 // GTM for Founders: Diagnostic booking, request form and analytics events.
 //
-// Analytics: the Google Analytics 4 tag (G-GKSSCLQS0J) is in each page's <head>. This file sends
-//   two events: generate_lead when a Diagnostic request is sent, and book_click when a Book
-//   button opens the booking page. Neither event includes personal details.
+// Analytics: the Google tag (GA4 G-GKSSCLQS0J, Google Ads AW-18503579900) is in each page's <head>.
+//   This file sends generate_lead and the Google Ads "Submit lead form" conversion when a
+//   Diagnostic request is sent, and book_click when a Book button opens the booking page.
+//   None of them include personal details.
+const ADS_LEAD_CONVERSION = "AW-18503579900/ZXDSCNSz98gdEPzxmPdE";
 // BOOKING_URL: a scheduling page (Calendly, Cal.com, Google Calendar booking page...).
 //   While empty, every "Book" button scrolls to the request form instead.
 // FORMSPREE_ID: the ID after /f/ in a Formspree form endpoint. Formspree emails each
@@ -92,6 +94,7 @@ if (form) {
         funding_stage: data.get("stage") || "not_given",
         has_playbook: data.get("playbook") || "not_given",
       });
+      track("conversion", { send_to: ADS_LEAD_CONVERSION });
       form.reset();
       status.className = "form-status ok";
       status.textContent = "Thanks. We'll reply soon to set a time.";

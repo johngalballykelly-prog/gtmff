@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <!-- Google Analytics 4. Reports only from the live domain, so local previews send nothing. -->
+  <!-- Google Analytics 4 and Google Ads. Report only from the live domain, so local previews send nothing. -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-GKSSCLQS0J"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag(){dataLayer.push(arguments);}
     gtag('js', new Date());
-    if (location.hostname === 'gtmforfounders.com') gtag('config', 'G-GKSSCLQS0J');
+    if (location.hostname === 'gtmforfounders.com') {
+      gtag('config', 'G-GKSSCLQS0J');
+      gtag('config', 'AW-18503579900');
+    }
   </script>
   <title>Startup Sales Consulting for Founders | GTM for Founders</title>
   <meta name="description" content="Startup sales consulting for founders scaling up to $50M ARR. Turn founder-led sales into a repeatable revenue system. Book a free 30-minute GTM Diagnostic.">

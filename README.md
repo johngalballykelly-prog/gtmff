@@ -53,4 +53,7 @@ personal details:
 | `generate_lead` | A Diagnostic request is sent through the form (with funding stage and playbook answer) |
 | `book_click` | A Book button opens the Cal.com booking page |
 
-Mark both as key events in GA4 (Admin → Events), then import them into Google Ads as conversions.
+Both are key events in GA4. Google Ads (`AW-18503579900`) is configured on the same pages, and a
+successful Diagnostic request also fires the Ads "Submit lead form (1)" conversion
+(`AW-18503579900/ZXDSCNSz98gdEPzxmPdE`, set in `assets/site.js`). Don't also import `generate_lead`
+into Ads from GA4, or each lead counts twice.
