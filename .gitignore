@@ -1,2 +1,4 @@
 .DS_Store
 CHANGES.md
+build/fonts/
+build/preview.html

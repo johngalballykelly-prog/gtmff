@@ -13,6 +13,8 @@ f/…flaws….html      the blog post, at its original URL
 services-1.html, ola/services/*.html, f/launch-…html
                     redirects so the old GoDaddy Airo URLs keep working
 build/gears.py      regenerates the clockwork diagram inside index.html (python3 build/gears.py)
+build/logo.py       regenerates brand/ logos, the favicon and the touch icon (command in the file)
+brand/              logo files: SVG, email PNG (2x), print PNG, stacked, mark, app icon
 CHANGES.md          what changed from the Airo site, and the new Diagnostic offer
 CNAME, .nojekyll    for GitHub Pages
 ```
@@ -27,3 +29,15 @@ Then open http://localhost:4700.
 ## Publish
 
 Same steps as the PRPD Sales marketing site (GitHub Pages plus GoDaddy DNS). Not done yet: see "Before it goes live" in CHANGES.md.
+
+## Logo files (brand/)
+
+| File | Use |
+|---|---|
+| `gtmff-logo-light-bg-email.png` | Email signatures on white. Display at 60 px tall or less. Hosted at https://gtmforfounders.com/brand/gtmff-logo-light-bg-email.png |
+| `gtmff-logo-light-bg.svg` / `-print.png` | Proposals, documents and slides on light backgrounds |
+| `gtmff-logo-dark-bg.svg` / `-print.png` | Dark or deep-green backgrounds (the site header uses the SVG) |
+| `gtmff-logo-stacked-*` | Covers and square spaces |
+| `gtmff-mark*`, `gtmff-app-icon.png` | The gears alone; the icon for profile pictures and avatars |
+
+The wordmark is Source Serif 4 (SIL Open Font License), outlined so no font is needed to display it.
