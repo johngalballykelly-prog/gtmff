@@ -7,7 +7,7 @@ index.html          the home page
 about.html          the About page (bio tile, your GTM team)
 gtm-engineering.html  GTM Engineering services, with Pickaxe as the example build
 styles.css          all styles
-assets/site.js      Diagnostic booking link + request form (BOOKING_URL empty for now; FORMSPREE_ID = mvkrgdez)
+assets/site.js      Diagnostic booking link + request form (BOOKING_URL = Cal.com GTM Diagnostic; FORMSPREE_ID = mvkrgdez)
 assets/favicon.svg  gear mark, also used as the header logo
 f/…flaws….html      the blog post, at its original URL
 services-1.html, ola/services/*.html, f/launch-…html

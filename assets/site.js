@@ -5,7 +5,7 @@
 // FORMSPREE_ID: the ID after /f/ in a Formspree form endpoint. Formspree emails each
 //   request to the address set in its dashboard, so no address appears in this file.
 //   While empty, the form opens the visitor's email app with the request filled in.
-const BOOKING_URL = "";
+const BOOKING_URL = "https://cal.com/d/hk28E1LWaA6p5CT1fdNvPn/gtmdiag";
 const FORMSPREE_ID = "mvkrgdez";
 
 if (BOOKING_URL) {
