@@ -13,7 +13,7 @@ f/…flaws….html      the blog post, at its original URL
 services-1.html, ola/services/*.html, f/launch-…html
                     redirects so the old GoDaddy Airo URLs keep working
 build/gears.py      regenerates the clockwork diagram inside index.html (python3 build/gears.py)
-build/logo.py       regenerates brand/ logos, the favicon and the touch icon (command in the file)
+build/logo.py       regenerates brand/ logos, favicon, touch icon and the heading web font (command in the file)
 brand/              logo files: SVG, email PNG (2x), print PNG, stacked, mark, app icon
 CHANGES.md          what changed from the Airo site, and the new Diagnostic offer
 CNAME, .nojekyll    for GitHub Pages
@@ -40,4 +40,4 @@ Same steps as the PRPD Sales marketing site (GitHub Pages plus GoDaddy DNS). Not
 | `gtmff-logo-stacked-*` | Covers and square spaces |
 | `gtmff-mark*`, `gtmff-app-icon.png` | The gears alone; the icon for profile pictures and avatars |
 
-The wordmark is Source Serif 4 (SIL Open Font License), outlined so no font is needed to display it.
+The logo type is Inter Tight (SIL Open Font License), outlined so no font is needed to display it. The site headings use the same typeface from assets/fonts/inter-tight.woff2.

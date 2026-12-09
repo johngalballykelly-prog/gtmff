@@ -1,13 +1,15 @@
-"""Build the GTM for Founders logo files into ../brand/ (SVG with outlined text, plus PNGs).
+"""Build the GTM for Founders logo files into ../brand/ (SVG with outlined text, plus PNGs),
+the site favicon and touch icon, and the site's heading web font.
 
 Run from the site folder:
-  uv run --with fonttools --with uharfbuzz --with resvg-py build/logo.py
+  uv run --no-project --with fonttools --with brotli --with uharfbuzz --with resvg-py build/logo.py
 
-The mark is the site's clockwork in miniature: a brass gear layered over a smaller green one, like
-the Revenue Operating System diagram. The wordmark is Source Serif 4 (SIL Open Font License),
-"GTM" and "Founders" in semibold, "for" in brass italic, as in the site header. The font files
-are downloaded on first run into build/fonts/ (not committed); text is converted to outlines,
-so the logo files need no fonts to display.
+The logo is the "Monogram" direction: the clockwork mark (a brass gear layered over a smaller
+green one, as in the Revenue Operating System diagram), a heavy "GTM", a brass rule, and
+FOR / FOUNDERS stacked in spaced capitals. The typeface is Inter Tight (SIL Open Font License),
+downloaded on first run into build/fonts/ (not committed). Logo text is converted to outlines,
+so the logo files need no fonts to display. The same typeface is subset into
+assets/fonts/inter-tight.woff2 for the site's headings.
 """
 import io
 import math
@@ -17,6 +19,7 @@ from pathlib import Path
 
 import resvg_py
 import uharfbuzz as hb
+from fontTools import subset
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
@@ -25,8 +28,8 @@ from fontTools.varLib import instancer
 SITE = Path(__file__).resolve().parent.parent
 OUT = SITE / "brand"
 FONTS = SITE / "build" / "fonts"
-FONT_URL = "https://github.com/google/fonts/raw/main/ofl/sourceserif4/"
-FONT_FILES = {"roman": "SourceSerif4[opsz,wght].ttf", "italic": "SourceSerif4-Italic[opsz,wght].ttf"}
+GF = "https://github.com/google/fonts/raw/main/ofl/"
+INTER = "intertight/InterTight[wght].ttf"
 
 # Site palette (styles.css)
 INK = "#0C1F17"       # deep money green
@@ -41,55 +44,64 @@ EM = 100.0  # font size in SVG units
 
 
 # ---------- type ----------
-def load_font(kind, wght):
+def fetch(path):
     FONTS.mkdir(parents=True, exist_ok=True)
-    path = FONTS / FONT_FILES[kind]
-    for name in (FONT_FILES[kind], "OFL.txt"):
-        if not (FONTS / name).exists():
-            subprocess.run(["curl", "-fsSL", "-o", str(FONTS / name), FONT_URL + urllib.parse.quote(name)], check=True)
-    font = instancer.instantiateVariableFont(TTFont(path), {"wght": wght, "opsz": 48})
+    family = Path(path).parent.name
+    for remote, name in ((path, Path(path).name), (f"{family}/OFL.txt", f"{family}-OFL.txt")):
+        local = FONTS / name
+        if not local.exists():
+            subprocess.run(["curl", "-fsSL", "-o", str(local), GF + urllib.parse.quote(remote)], check=True)
+    return FONTS / Path(path).name
+
+
+def load_font(path, wght):
+    font = instancer.instantiateVariableFont(TTFont(fetch(path)), {"wght": wght})
     buf = io.BytesIO()
     font.save(buf)
     data = buf.getvalue()
-    return TTFont(io.BytesIO(data)), data
+    tt = TTFont(io.BytesIO(data))
+    return {"tt": tt, "data": data, "upm": tt["head"].unitsPerEm, "cap": tt["OS/2"].sCapHeight}
 
 
-ROMAN, ROMAN_DATA = load_font("roman", 620)
-ITALIC, ITALIC_DATA = load_font("italic", 520)
+HEAVY = load_font(INTER, 800)
+SEMI = load_font(INTER, 600)
 
 
-def run(font, data, text, x0, baseline):
-    """Shape text with HarfBuzz (kerning, ligatures) and outline it. Returns (path d, advance)."""
-    face = hb.Face(data)
-    hfont = hb.Font(face)
-    upm = font["head"].unitsPerEm
-    s = EM / upm
+def run(fd, text, x0, baseline, size=EM, track=0.0):
+    """Shape text with HarfBuzz (kerning) and outline it. track = extra letter spacing in em.
+    Returns (path d, advance)."""
+    hfont = hb.Font(hb.Face(fd["data"]))
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
-    hb.shape(hfont, buf, {"kern": True, "liga": True})
-    order = font.getGlyphOrder()
-    gs = font.getGlyphSet()
+    hb.shape(hfont, buf, {"kern": True})
+    s = size / fd["upm"]
+    order, gs = fd["tt"].getGlyphOrder(), fd["tt"].getGlyphSet()
     pen = SVGPathPen(gs)
     x = x0
-    for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
-        name = order[info.codepoint]
-        gs[name].draw(TransformPen(pen, (s, 0, 0, -s, x + pos.x_offset * s, baseline - pos.y_offset * s)))
-        x += pos.x_advance * s
+    glyphs = list(zip(buf.glyph_infos, buf.glyph_positions))
+    for i, (info, pos) in enumerate(glyphs):
+        gs[order[info.codepoint]].draw(TransformPen(pen, (s, 0, 0, -s, x + pos.x_offset * s, baseline - pos.y_offset * s)))
+        x += pos.x_advance * s + (track * size if i < len(glyphs) - 1 else 0)
     return pen.getCommands(), x - x0
 
 
-CAP = ROMAN["OS/2"].sCapHeight / ROMAN["head"].unitsPerEm * EM
-SPACE = ROMAN["hmtx"]["space"][0] / ROMAN["head"].unitsPerEm * EM
+CAP = HEAVY["cap"] / HEAVY["upm"] * EM
+SMALL = EM * 0.40
+SMALL_CAP = SEMI["cap"] / SEMI["upm"] * SMALL
 
 
-def wordmark(x0, baseline, strong, accent):
-    """'GTM for Founders' as three outlined runs. Returns (svg, width)."""
-    parts, x = [], x0
-    d, w = run(ROMAN, ROMAN_DATA, "GTM", x, baseline); parts.append((d, strong)); x += w + SPACE * 0.95
-    d, w = run(ITALIC, ITALIC_DATA, "for", x, baseline); parts.append((d, accent)); x += w + SPACE * 0.95
-    d, w = run(ROMAN, ROMAN_DATA, "Founders", x, baseline); parts.append((d, strong)); x += w
-    return "".join(f'<path d="{d}" fill="{c}"/>' for d, c in parts), x - x0
+def wordmark(x0, baseline, strong, accent, brass):
+    """GTM | FOR / FOUNDERS, with the baseline at the bottom of GTM. Returns (svg, width)."""
+    d1, w1 = run(HEAVY, "GTM", x0, baseline, track=-0.035)
+    rx = x0 + w1 + CAP * 0.30
+    tx = rx + CAP * 0.28
+    d2, w2 = run(SEMI, "FOR", tx, baseline - CAP + SMALL_CAP, size=SMALL, track=0.16)
+    d3, w3 = run(SEMI, "FOUNDERS", tx, baseline, size=SMALL, track=0.16)
+    rule = f'<rect x="{rx:.2f}" y="{baseline - CAP:.2f}" width="{CAP * 0.06:.2f}" height="{CAP:.2f}" fill="{brass}"/>'
+    svg = (f'<path d="{d1}" fill="{strong}"/>{rule}'
+           f'<path d="{d2}" fill="{accent}"/><path d="{d3}" fill="{strong}"/>')
+    return svg, tx + max(w2, w3) - x0
 
 
 # ---------- mark ----------
@@ -140,27 +152,44 @@ def svg_doc(w, h, body, title="GTM for Founders"):
 
 
 def horizontal(strong, accent, brass, green):
-    pad = 4
-    size = CAP * 2.35                     # mark height relative to the capitals
-    lift = size * 0.06                    # the brass gear sits below the box centre; lift it to the capitals
-    baseline = pad + size * 0.5 + CAP * 0.5 - lift
-    mark = mark_paths(pad, baseline - CAP / 2 - size / 2 + lift, size, brass, green)
-    words, ww = wordmark(pad + size + CAP * 0.36, baseline, strong, accent)
-    w = pad + size + CAP * 0.36 + ww + pad
-    h = max(baseline + EM * 0.23, pad + size + lift) + pad   # room for descenders
+    pad = 6
+    size = CAP * 1.85                      # mark height relative to the capitals
+    baseline = pad + size / 2 + CAP / 2
+    mark = mark_paths(pad, baseline - CAP / 2 - size / 2, size, brass, green)
+    words, ww = wordmark(pad + size + CAP * 0.38, baseline, strong, accent, brass)
+    w = pad + size + CAP * 0.38 + ww + pad
+    h = pad + size + pad
     return svg_doc(w, h, mark + words)
 
 
 def stacked(strong, accent, brass, green):
-    pad = 6
-    size = CAP * 3.0
-    _, ww = wordmark(0, 0, strong, accent)
+    pad = 8
+    size = CAP * 2.6
+    _, ww = wordmark(0, 0, strong, accent, brass)
     w = max(size, ww) + 2 * pad
     mark = mark_paths((w - size) / 2, pad, size, brass, green)
-    baseline = pad + size + CAP * 0.55 + CAP
-    words, _ = wordmark((w - ww) / 2, baseline, strong, accent)
-    h = baseline + EM * 0.23 + pad
+    baseline = pad + size + CAP * 0.45 + CAP
+    words, _ = wordmark((w - ww) / 2, baseline, strong, accent, brass)
+    h = baseline + pad
     return svg_doc(w, h, mark + words)
+
+
+def webfont():
+    """Inter Tight, weights 500-900, Latin subset, as woff2 for the site's headings."""
+    font = instancer.instantiateVariableFont(TTFont(fetch(INTER)), {"wght": (500, 900)})
+    opts = subset.Options()
+    opts.flavor = "woff2"
+    opts.layout_features = ["kern", "liga", "calt", "tnum", "lnum"]
+    opts.name_IDs = ["*"]
+    sub = subset.Subsetter(opts)
+    text = "".join(chr(c) for c in range(0x20, 0x7F)) + "\u00a0’‘“”–—…·→×$%&@®©"
+    sub.populate(text=text)
+    sub.subset(font)
+    dest = SITE / "assets" / "fonts"
+    dest.mkdir(parents=True, exist_ok=True)
+    font.flavor = "woff2"
+    font.save(dest / "inter-tight.woff2")
+    (dest / "OFL.txt").write_bytes((FONTS / "intertight-OFL.txt").read_bytes())
 
 
 def mark_only(brass, green, bg=None, windows=5):
@@ -198,6 +227,7 @@ def main():
     # favicon for the website: the icon without spoke windows, which blur at 16-32 px
     (SITE / "assets" / "favicon.svg").write_text(mark_only(BRASS, GEAR_GREEN_DARK_BG, INK, windows=0))
     png(mark_only(BRASS, GEAR_GREEN_DARK_BG, INK, windows=0), SITE / "assets" / "apple-touch-icon.png", width=180)
+    webfont()
     print("\n".join(sorted(p.name for p in OUT.iterdir())))
 
 
